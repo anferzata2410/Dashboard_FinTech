@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Smart Goals - Glassmorphism Etéreo</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "bg-deep": "#050511",
+                        "primary": "#700df2",
+                        "accent-cyan": "#00C2FF",
+                        "accent-mint": "#00FF94",
+                        "accent-pink": "#FF2E63",
+                        "accent-yellow": "#FFD166",
+                        "glass-surface": "rgba(20, 20, 35, 0.4)",
+                        "glass-border": "rgba(255, 255, 255, 0.1)",
+                        "glass-highlight": "rgba(255, 255, 255, 0.05)",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Outfit", "sans-serif"],
+                    },
+                    backgroundImage: {
+                        'aurora-gradient': 'radial-gradient(circle at 50% 50%, rgba(112, 13, 242, 0.15) 0%, rgba(5, 5, 17, 0) 50%)',
+                    },
+                    animation: {
+                        'wave': 'wave 10s linear infinite',
+                        'blob': 'blob 20s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        wave: {
+                            '0%': { transform: 'translateX(0) translateZ(0) scaleY(1)' },
+                            '50%': { transform: 'translateX(-25%) translateZ(0) scaleY(0.8)' },
+                            '100%': { transform: 'translateX(-50%) translateZ(0) scaleY(1)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom Utilities for Glassmorphism */
+        .glass-panel {
+            background: rgba(20, 20, 35, 0.4);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                0 4px 30px rgba(0, 0, 0, 0.1),
+                inset 0 0 20px rgba(255, 255, 255, 0.02);
+        }
+        
+        .glass-panel-hover:hover {
+            background: rgba(30, 30, 50, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 0 15px rgba(112, 13, 242, 0.15),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Liquid Wave Animation Container */
+        .liquid-container {
+            position: relative;
+            overflow: hidden;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .wave {
+            opacity: 0.6;
+            position: absolute;
+            top: -60%; /* Start slightly above the liquid surface */
+            left: 0;
+            width: 200%;
+            height: 200%;
+            border-radius: 40%;
+            animation: wave 10s infinite linear;
+            transform-origin: 50% 50%;
+        }
+
+        .wave:nth-child(2) {
+            top: -65%;
+            animation: wave 12s infinite linear;
+            opacity: 0.3;
+        }
+
+        .wave:nth-child(3) {
+            top: -70%;
+            animation: wave 8s infinite linear;
+            opacity: 0.2;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Scrollbar hiding */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-bg-deep text-white min-h-screen overflow-hidden selection:bg-primary selection:text-white">
+<!-- Background Moving Blobs -->
+<div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+<div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] animate-blob mix-blend-screen"></div>
+<div class="absolute top-[20%] right-[-10%] w-[500px] h-[500px] bg-accent-cyan/20 rounded-full blur-[120px] animate-blob animation-delay-2000 mix-blend-screen"></div>
+<div class="absolute bottom-[-10%] left-[20%] w-[600px] h-[600px] bg-[#3b27b8]/20 rounded-full blur-[120px] animate-blob animation-delay-4000 mix-blend-screen"></div>
+</div>
+<div class="relative z-10 flex h-screen">
+<!-- Side Navigation (Reused & Adapted) -->
+<aside class="hidden lg:flex w-72 flex-col glass-panel border-r-0 border-l-0 border-t-0 h-full z-20">
+<div class="flex flex-col h-full p-6 justify-between">
+<!-- User Profile Summary -->
+<div class="flex flex-col gap-6">
+<div class="flex items-center gap-4 group cursor-pointer">
+<div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-accent-cyan to-primary">
+<img alt="User profile picture showing a woman looking confident" class="w-full h-full object-cover rounded-full border-2 border-bg-deep" data-alt="User profile picture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkRJxA8KCzS5FCpjlIBjENPDX_yn3CdtSH4BnnM-Zdiy-3jZPw52jUlzLL6C4MH17vjCXcEdbW50C9kwOkcdGq20pCwR6DjfddKCgorFmdW-42y36_Sc0wIYQRglajuDVPuJFg7Og3u1wO_KzxdrVBIz05fWPFcOyUMuzFmaEBRXTlroiJEuQPnVoPbasXNLsRZ_pWxRq_tcoFH7We7gfvLOEw3uUqzbeijvGJS5VsVoKisa7sQsDgUEKD3uo7RqJH43bkfYW6H9A"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-accent-mint rounded-full border-2 border-bg-deep"></div>
+</div>
+<div class="flex flex-col">
+<h1 class="text-white font-display font-medium text-lg leading-tight group-hover:text-accent-cyan transition-colors">Alex Morgan</h1>
+<p class="text-gray-400 font-body text-xs font-light tracking-wide uppercase">Pro Member</p>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-2 mt-4">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-accent-cyan transition-colors">grid_view</span>
+<span class="font-body font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-accent-cyan transition-colors">donut_small</span>
+<span class="font-body font-medium">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-accent-cyan transition-colors">business_center</span>
+<span class="font-body font-medium">Portfolio</span>
+</a>
+<!-- Active State -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/20 text-white border border-primary/30 shadow-[0_0_15px_rgba(112,13,242,0.3)]" href="#">
+<span class="material-symbols-outlined text-accent-cyan fill-current">flag</span>
+<span class="font-body font-medium">Smart Goals</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-accent-cyan transition-colors">settings</span>
+<span class="font-body font-medium">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Action -->
+<button class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/5 hover:border-white/20 transition-all text-sm font-body font-medium tracking-wide">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Logout</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-full overflow-hidden relative">
+<!-- Header Section -->
+<header class="flex-none px-10 py-8 flex justify-between items-end">
+<div class="flex flex-col gap-2">
+<h2 class="text-4xl md:text-5xl font-display font-light tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400">
+                        Liquid Savings
+                    </h2>
+<p class="text-gray-400 font-body text-sm md:text-base max-w-lg font-light">
+                        Visualize your targets. Drag coins from your wallet to fund a goal.
+                    </p>
+</div>
+<!-- Total Stats Pill -->
+<div class="hidden md:flex items-center gap-6 glass-panel px-6 py-3 rounded-full">
+<div class="flex flex-col items-end">
+<span class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Total Saved</span>
+<span class="text-xl font-display font-medium text-white">$12,450</span>
+</div>
+<div class="h-8 w-[1px] bg-white/10"></div>
+<div class="flex flex-col items-start">
+<span class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Target</span>
+<span class="text-xl font-display font-medium text-gray-400">$45,000</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-accent-mint/20 flex items-center justify-center text-accent-mint border border-accent-mint/30">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+</div>
+</div>
+</header>
+<!-- Interactive Area -->
+<div class="flex-1 flex flex-col relative px-10 pb-10 overflow-y-auto no-scrollbar">
+<!-- Wallet Source (Draggable Concept) -->
+<div class="absolute top-4 right-10 z-30 animate-float cursor-grab active:cursor-grabbing group">
+<div class="glass-panel px-5 py-4 rounded-2xl flex items-center gap-4 hover:border-accent-cyan/50 transition-colors">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 shadow-[0_0_20px_rgba(234,179,8,0.4)] flex items-center justify-center border border-white/20">
+<span class="material-symbols-outlined text-white drop-shadow-md">attach_money</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs text-gray-400 uppercase tracking-wider font-bold">Wallet Balance</span>
+<span class="text-lg font-display font-bold text-white group-hover:text-accent-cyan transition-colors">$3,240.00</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center ml-2 group-hover:bg-accent-cyan group-hover:text-black transition-all">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</div>
+</div>
+<!-- Tooltip -->
+<div class="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] text-accent-cyan opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap font-medium tracking-wide">
+                        Drag to deposit
+                    </div>
+</div>
+<!-- Goals Carousel -->
+<div class="flex-1 flex items-center overflow-x-auto no-scrollbar py-12 px-4 gap-8 min-h-[500px]">
+<!-- Goal 1: Travel (Cyan) -->
+<div class="group relative flex-none w-[280px] h-[420px] glass-panel rounded-[40px] flex flex-col items-center justify-between p-2 glass-panel-hover transition-all duration-500 hover:-translate-y-2">
+<!-- Top Cap -->
+<div class="w-20 h-3 rounded-full bg-white/10 mt-4 mb-2"></div>
+<!-- Jar Body -->
+<div class="relative w-full flex-1 mx-2 rounded-[32px] overflow-hidden bg-white/5 border border-white/5">
+<!-- Liquid Logic: Height % = Progress -->
+<div class="absolute bottom-0 left-0 w-full bg-accent-cyan/80 liquid-container shadow-[0_0_60px_rgba(0,194,255,0.4)] transition-all duration-1000 ease-out group-hover:bg-accent-cyan" style="height: 75%;">
+<div class="wave bg-accent-cyan"></div>
+<div class="wave bg-accent-cyan/50"></div>
+<div class="wave bg-white/10"></div>
+</div>
+<!-- Floating Content inside Jar -->
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+<span class="text-4xl font-display font-bold text-white drop-shadow-lg">75%</span>
+<span class="text-xs font-body font-medium text-white/80 uppercase tracking-widest mt-1 drop-shadow-md">On Track</span>
+</div>
+<!-- Reflections -->
+<div class="absolute top-4 left-4 w-2 h-20 bg-gradient-to-b from-white/20 to-transparent rounded-full z-20"></div>
+<div class="absolute top-4 right-4 w-1 h-10 bg-gradient-to-b from-white/10 to-transparent rounded-full z-20"></div>
+</div>
+<!-- Jar Base / Info -->
+<div class="w-full p-5 flex flex-col gap-3 z-20">
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<h3 class="text-lg font-display font-bold text-white group-hover:text-accent-cyan transition-colors">Japan Trip</h3>
+<span class="text-xs text-gray-400 font-body">Travel &amp; Leisure</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex justify-between items-end border-t border-white/10 pt-3">
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-400 uppercase">Saved</span>
+<span class="text-sm font-display font-medium text-white">$3,750</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-gray-400 uppercase">Goal</span>
+<span class="text-sm font-display font-medium text-gray-400">$5,000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Goal 2: Emergency (Mint) -->
+<div class="group relative flex-none w-[280px] h-[420px] glass-panel rounded-[40px] flex flex-col items-center justify-between p-2 glass-panel-hover transition-all duration-500 hover:-translate-y-2">
+<div class="w-20 h-3 rounded-full bg-white/10 mt-4 mb-2"></div>
+<div class="relative w-full flex-1 mx-2 rounded-[32px] overflow-hidden bg-white/5 border border-white/5">
+<div class="absolute bottom-0 left-0 w-full bg-accent-mint/80 liquid-container shadow-[0_0_60px_rgba(0,255,148,0.4)] transition-all duration-1000 ease-out group-hover:bg-accent-mint" style="height: 30%;">
+<div class="wave bg-accent-mint"></div>
+<div class="wave bg-accent-mint/50"></div>
+<div class="wave bg-white/10"></div>
+</div>
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+<span class="text-4xl font-display font-bold text-white drop-shadow-lg mix-blend-overlay">30%</span>
+<span class="text-xs font-body font-medium text-white/60 uppercase tracking-widest mt-1 drop-shadow-md">Building</span>
+</div>
+<!-- Reflections -->
+<div class="absolute top-4 left-4 w-2 h-20 bg-gradient-to-b from-white/20 to-transparent rounded-full z-20"></div>
+</div>
+<div class="w-full p-5 flex flex-col gap-3 z-20">
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<h3 class="text-lg font-display font-bold text-white group-hover:text-accent-mint transition-colors">Safety Net</h3>
+<span class="text-xs text-gray-400 font-body">Emergency Fund</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex justify-between items-end border-t border-white/10 pt-3">
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-400 uppercase">Saved</span>
+<span class="text-sm font-display font-medium text-white">$3,000</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-gray-400 uppercase">Goal</span>
+<span class="text-sm font-display font-medium text-gray-400">$10,000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Goal 3: Tech (Pink) -->
+<div class="group relative flex-none w-[280px] h-[420px] glass-panel rounded-[40px] flex flex-col items-center justify-between p-2 glass-panel-hover transition-all duration-500 hover:-translate-y-2">
+<div class="w-20 h-3 rounded-full bg-white/10 mt-4 mb-2"></div>
+<div class="relative w-full flex-1 mx-2 rounded-[32px] overflow-hidden bg-white/5 border border-white/5">
+<div class="absolute bottom-0 left-0 w-full bg-accent-pink/80 liquid-container shadow-[0_0_60px_rgba(255,46,99,0.4)] transition-all duration-1000 ease-out group-hover:bg-accent-pink" style="height: 10%;">
+<div class="wave bg-accent-pink"></div>
+<div class="wave bg-accent-pink/50"></div>
+<div class="wave bg-white/10"></div>
+</div>
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+<span class="text-4xl font-display font-bold text-white/50 drop-shadow-lg">10%</span>
+<span class="text-xs font-body font-medium text-white/40 uppercase tracking-widest mt-1">Just Started</span>
+</div>
+<!-- Reflections -->
+<div class="absolute top-4 left-4 w-2 h-20 bg-gradient-to-b from-white/20 to-transparent rounded-full z-20"></div>
+</div>
+<div class="w-full p-5 flex flex-col gap-3 z-20">
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<h3 class="text-lg font-display font-bold text-white group-hover:text-accent-pink transition-colors">Mac Studio</h3>
+<span class="text-xs text-gray-400 font-body">Tech Upgrade</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex justify-between items-end border-t border-white/10 pt-3">
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-400 uppercase">Saved</span>
+<span class="text-sm font-display font-medium text-white">$200</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-gray-400 uppercase">Goal</span>
+<span class="text-sm font-display font-medium text-gray-400">$2,000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Goal 4: House (Yellow) -->
+<div class="group relative flex-none w-[280px] h-[420px] glass-panel rounded-[40px] flex flex-col items-center justify-between p-2 glass-panel-hover transition-all duration-500 hover:-translate-y-2">
+<div class="w-20 h-3 rounded-full bg-white/10 mt-4 mb-2"></div>
+<div class="relative w-full flex-1 mx-2 rounded-[32px] overflow-hidden bg-white/5 border border-white/5">
+<div class="absolute bottom-0 left-0 w-full bg-accent-yellow/80 liquid-container shadow-[0_0_60px_rgba(255,209,102,0.4)] transition-all duration-1000 ease-out group-hover:bg-accent-yellow" style="height: 55%;">
+<div class="wave bg-accent-yellow"></div>
+<div class="wave bg-accent-yellow/50"></div>
+<div class="wave bg-white/10"></div>
+</div>
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+<span class="text-4xl font-display font-bold text-white drop-shadow-lg">55%</span>
+<span class="text-xs font-body font-medium text-white/80 uppercase tracking-widest mt-1">Halfway</span>
+</div>
+<!-- Reflections -->
+<div class="absolute top-4 left-4 w-2 h-20 bg-gradient-to-b from-white/20 to-transparent rounded-full z-20"></div>
+</div>
+<div class="w-full p-5 flex flex-col gap-3 z-20">
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<h3 class="text-lg font-display font-bold text-white group-hover:text-accent-yellow transition-colors">Down Payment</h3>
+<span class="text-xs text-gray-400 font-body">Real Estate</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex justify-between items-end border-t border-white/10 pt-3">
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-400 uppercase">Saved</span>
+<span class="text-sm font-display font-medium text-white">$5,500</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-gray-400 uppercase">Goal</span>
+<span class="text-sm font-display font-medium text-gray-400">$10,000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Create New Goal Card -->
+<button class="flex-none w-[280px] h-[420px] rounded-[40px] border-2 border-dashed border-white/10 bg-white/0 hover:bg-white/5 hover:border-accent-cyan/50 hover:shadow-[0_0_30px_rgba(0,194,255,0.1)] transition-all duration-300 flex flex-col items-center justify-center gap-4 group">
+<div class="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-white/10 group-hover:border-accent-cyan group-hover:bg-accent-cyan/10">
+<span class="material-symbols-outlined text-4xl text-gray-400 group-hover:text-accent-cyan transition-colors">add</span>
+</div>
+<span class="text-lg font-display font-medium text-gray-400 group-hover:text-white transition-colors">Create New Goal</span>
+</button>
+<!-- Spacer -->
+<div class="w-10 flex-none"></div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
